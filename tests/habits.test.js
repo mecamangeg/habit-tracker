@@ -1,0 +1,136 @@
+const test = require("node:test");
+const assert = require("node:assert");
+const H = require("../web/habits.js");
+
+const TODAY = "2026-03-10";
+
+function stateWith(...names) {
+  return names.reduce((s, n) => H.addHabit(s, n), H.emptyState());
+}
+function tickDays(state, id, days) {
+  return days.reduce((s, d) => H.toggleDay(s, id, d), state);
+}
+
+test("adding a habit trims the name and gives it an id and no ticks", () => {
+  const s = H.addHabit(H.emptyState(), "  Read  ");
+  assert.strictEqual(s.habits.length, 1);
+  assert.strictEqual(s.habits[0].name, "Read");
+  assert.ok(s.habits[0].id !== undefined && s.habits[0].id !== "");
+  assert.deepStrictEqual(s.habits[0].days, []);
+});
+
+test("habits get distinct ids", () => {
+  const s = stateWith("a", "b", "c");
+  assert.strictEqual(new Set(s.habits.map((h) => h.id)).size, 3);
+});
+
+test("an empty or blank name is refused", () => {
+  assert.throws(() => H.addHabit(H.emptyState(), ""));
+  assert.throws(() => H.addHabit(H.emptyState(), "   "));
+  assert.throws(() => H.addHabit(H.emptyState(), undefined));
+});
+
+test("ticking today marks today as done", () => {
+  const s = stateWith("Read");
+  const id = s.habits[0].id;
+  const t = H.toggleDay(s, id, TODAY);
+  assert.strictEqual(H.isTicked(t, id, TODAY), true);
+});
+
+test("toggling again un-ticks today", () => {
+  const s = stateWith("Read");
+  const id = s.habits[0].id;
+  const t = H.toggleDay(H.toggleDay(s, id, TODAY), id, TODAY);
+  assert.strictEqual(H.isTicked(t, id, TODAY), false);
+  assert.deepStrictEqual(t.habits[0].days, []);
+});
+
+test("streak is 3 after 3 days in a row ending today", () => {
+  const s0 = stateWith("Read");
+  const id = s0.habits[0].id;
+  const s = tickDays(s0, id, ["2026-03-08", "2026-03-09", "2026-03-10"]);
+  assert.strictEqual(H.streak(s, id, TODAY), 3);
+});
+
+test("streak counts up to yesterday when today is not ticked", () => {
+  const s0 = stateWith("Read");
+  const id = s0.habits[0].id;
+  const s = tickDays(s0, id, ["2026-03-08", "2026-03-09"]);
+  assert.strictEqual(H.streak(s, id, TODAY), 2);
+});
+
+test("streak resets after a missed day", () => {
+  const s0 = stateWith("Read");
+  const id = s0.habits[0].id;
+  const s = tickDays(s0, id, ["2026-03-07", "2026-03-08", "2026-03-10"]);
+  assert.strictEqual(H.streak(s, id, TODAY), 1);
+  const s2 = tickDays(s0, id, ["2026-03-07", "2026-03-08"]);
+  assert.strictEqual(H.streak(s2, id, TODAY), 0);
+});
+
+test("streak works across month and year boundaries", () => {
+  const s0 = stateWith("Read");
+  const id = s0.habits[0].id;
+  const s = tickDays(s0, id, ["2025-12-30", "2025-12-31", "2026-01-01"]);
+  assert.strictEqual(H.streak(s, id, "2026-01-01"), 3);
+});
+
+test("toggling one habit leaves every other habit's ticks unchanged", () => {
+  let s = stateWith("A", "B", "C");
+  const [a, b, c] = s.habits.map((h) => h.id);
+  s = tickDays(s, a, ["2026-03-08", "2026-03-09"]);
+  s = tickDays(s, c, ["2026-03-10"]);
+  const before = JSON.parse(JSON.stringify(s));
+  const after = H.toggleDay(s, b, TODAY);
+  for (const id of [a, c]) {
+    assert.deepStrictEqual(
+      after.habits.find((h) => h.id === id),
+      before.habits.find((h) => h.id === id)
+    );
+  }
+  assert.deepStrictEqual(after.habits.find((h) => h.id === b).days, [TODAY]);
+  const back = H.toggleDay(after, b, TODAY);
+  assert.deepStrictEqual(back, before);
+});
+
+test("no function adds a tick unless toggle was called for that exact day", () => {
+  const days = (s) => s.habits.map((h) => h.days.slice());
+  let s = H.addHabit(H.emptyState(), "A");
+  assert.deepStrictEqual(days(s), [[]]);
+  const id = s.habits[0].id;
+  s = H.addHabit(s, "B");
+  assert.deepStrictEqual(days(s), [[], []]);
+  for (const t of ["2026-03-09", TODAY, "2026-03-11"]) {
+    H.streak(s, id, t);
+    H.isTicked(s, id, t);
+  }
+  assert.deepStrictEqual(days(s), [[], []]);
+  const t = H.toggleDay(s, id, TODAY);
+  assert.deepStrictEqual(t.habits[0].days, [TODAY]);
+  assert.deepStrictEqual(t.habits[1].days, []);
+  const u = H.addHabit(t, "C");
+  assert.deepStrictEqual(days(u), [[TODAY], [], []]);
+  assert.throws(() => H.addHabit(u, " "));
+  assert.deepStrictEqual(days(u), [[TODAY], [], []]);
+});
+
+test("functions do not change their inputs", () => {
+  const s0 = H.addHabit(H.emptyState(), "A");
+  const id = s0.habits[0].id;
+  const frozen = JSON.stringify(s0);
+  H.addHabit(s0, "B");
+  H.toggleDay(s0, id, TODAY);
+  H.streak(s0, id, TODAY);
+  H.isTicked(s0, id, TODAY);
+  assert.strictEqual(JSON.stringify(s0), frozen);
+  const s1 = H.toggleDay(s0, id, TODAY);
+  const frozen1 = JSON.stringify(s1);
+  H.toggleDay(s1, id, TODAY);
+  H.addHabit(s1, "C");
+  assert.strictEqual(JSON.stringify(s1), frozen1);
+});
+
+test("dateKey formats a local device date as YYYY-MM-DD", () => {
+  assert.strictEqual(H.dateKey(new Date(2026, 0, 5, 23, 59)), "2026-01-05");
+  assert.strictEqual(H.dateKey(new Date(2026, 11, 31, 0, 0)), "2026-12-31");
+});

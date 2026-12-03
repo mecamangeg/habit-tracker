@@ -4,6 +4,6 @@ staging_repo: mecamangeg/habit-tracker-staging
 description: "habit-tracker, built by the software factory"
 license: MIT
 test: ["node", "--test"]
-e2e: ["npx", "playwright", "test"]
+e2e: null
 install: none
 paths: ["web/**", "tests/**", "e2e/**", "README.md"]

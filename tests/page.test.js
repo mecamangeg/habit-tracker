@@ -1,0 +1,79 @@
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const web = path.join(__dirname, "..", "web");
+const html = fs.readFileSync(path.join(web, "index.html"), "utf8");
+const css = fs.readFileSync(path.join(web, "style.css"), "utf8");
+const app = fs.readFileSync(path.join(web, "app.js"), "utf8");
+const Habits = require("../web/habits.js");
+const HabitStorage = require("../web/storage.js");
+
+test("index.html loads the three scripts", () => {
+  for (const f of ["habits.js", "storage.js", "app.js"]) {
+    assert.match(html, new RegExp('<script src="' + f.replace(".", "\\.") + '"></script>'));
+  }
+});
+
+test("index.html has the viewport tag and the Add habit button", () => {
+  assert.match(html, /<meta name="viewport" content="width=device-width/);
+  assert.match(html, /<button[^>]*>Add habit<\/button>/);
+});
+
+test("index.html has the empty-list message and a heading", () => {
+  assert.match(html, /id="empty"/);
+  assert.match(html, /<h1[^>]*>/);
+});
+
+test("the page loads nothing external", () => {
+  assert.doesNotMatch(html, /(src|href)\s*=\s*["'](https?:)?\/\//i);
+  assert.doesNotMatch(css, /url\(|@import|https?:\/\//i);
+  assert.doesNotMatch(app, /https?:\/\/|fetch\(|XMLHttpRequest/);
+});
+
+test("style.css sets the tick box size to at least 48px", () => {
+  const m = /--tick-size:\s*(\d+)px/.exec(css);
+  assert.ok(m);
+  assert.ok(Number(m[1]) >= 48);
+  const rule = /\.tick\s*\{([^}]*)\}/.exec(css)[1];
+  assert.match(rule, /width:\s*var\(--tick-size\)/);
+  assert.match(rule, /height:\s*var\(--tick-size\)/);
+  assert.ok(Number(/min-width:\s*(\d+)px/.exec(rule)[1]) >= 48);
+  assert.ok(Number(/min-height:\s*(\d+)px/.exec(rule)[1]) >= 48);
+});
+
+test("app.js works out today when drawing and ticking, not once", () => {
+  assert.match(app, /function now\(\)/);
+  assert.match(app, /Habits\.dateKey\(now\(\)\)/);
+  assert.match(app, /var today = Habits\.dateKey\(date\)/);
+  assert.match(app, /toLocaleDateString\(\)/);
+  assert.match(app, /"Streak: "/);
+  assert.match(app, /aria-label/);
+});
+
+test("the demo steps survive a reload", () => {
+  const data = {};
+  const fake = {
+    getItem: (k) => (k in data ? data[k] : null),
+    setItem: (k, v) => { data[k] = String(v); },
+  };
+  const today = "2026-12-03";
+  let state = HabitStorage.load(fake).state;
+  assert.deepStrictEqual(state.habits, []);
+  for (const n of ["Read", "Walk", "Water"]) state = Habits.addHabit(state, n);
+  assert.strictEqual(Habits.streak(state, "h1", today), 0);
+  for (const h of state.habits) state = Habits.toggleDay(state, h.id, today);
+  assert.ok(HabitStorage.save(fake, state).ok);
+
+  const again = HabitStorage.load(fake);
+  assert.ok(again.ok);
+  assert.deepStrictEqual(again.state, state);
+  assert.deepStrictEqual(again.state.habits.map((h) => h.name), ["Read", "Walk", "Water"]);
+  for (const h of again.state.habits) {
+    assert.ok(Habits.isTicked(again.state, h.id, today));
+    assert.strictEqual(Habits.streak(again.state, h.id, today), 1);
+  }
+  const un = Habits.toggleDay(again.state, "h1", today);
+  assert.ok(!Habits.isTicked(un, "h1", today));
+});

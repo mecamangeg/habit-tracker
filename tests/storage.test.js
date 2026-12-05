@@ -3,6 +3,7 @@ const assert = require("node:assert");
 const fs = require("node:fs");
 const path = require("node:path");
 const S = require("../web/storage.js");
+const FactoryStorage = require("../web/factory-storage.js");
 
 function fake(initial) {
   const data = Object.assign({}, initial);
@@ -31,9 +32,10 @@ test("save then load gives back the same habits and ticks", () => {
 
 test("uses one versioned key", () => {
   const st = fake();
-  S.save(st, STATE);
-  assert.deepStrictEqual(Object.keys(st.data), ["habit-tracker:v1"]);
-  assert.strictEqual(S.KEY, "habit-tracker:v1");
+  const opened = FactoryStorage.open(st, { protocol: "http:", pathname: "/habit-tracker/" });
+  assert.strictEqual(S.save(opened, STATE).ok, true);
+  assert.deepStrictEqual(Object.keys(st.data), ["habit-tracker:habit-tracker:v1"]);
+  assert.strictEqual(S.KEY, "v1");
 });
 
 test("nothing saved yet loads an empty list", () => {
@@ -84,6 +86,27 @@ test("saving an invalid state is refused and changes nothing", () => {
   const st = fake();
   assert.strictEqual(S.save(st, { habits: 5 }).ok, false);
   assert.deepStrictEqual(st.data, {});
+});
+
+test("storage.js has no storage key or localStorage word", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "web", "storage.js"), "utf8");
+  assert.ok(!src.includes("habit-tracker:v1"));
+  assert.ok(!src.includes("localStorage"));
+});
+
+test("localStorage appears only in factory-storage.js and one line of app.js", () => {
+  const dir = path.join(__dirname, "..", "web");
+  for (const f of fs.readdirSync(dir).filter((n) => n.endsWith(".js"))) {
+    if (f === "factory-storage.js") continue;
+    const lines = fs.readFileSync(path.join(dir, f), "utf8").split("\n")
+      .filter((l) => l.includes("localStorage"));
+    if (f === "app.js") {
+      assert.strictEqual(lines.length, 1);
+      assert.ok(lines[0].includes("FactoryStorage.open"));
+    } else {
+      assert.strictEqual(lines.length, 0, f);
+    }
+  }
 });
 
 test("storage.js has no network code or external URLs", () => {

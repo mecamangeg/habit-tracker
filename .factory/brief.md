@@ -20,7 +20,7 @@ Everything stays private: "keep everything on the person's own device, with no a
 
 It should feel "Calm and simple: plenty of white space, one main colour, big easy-to-tap tick boxes, friendly short words." (q8, recommended answer, accepted)
 
-The words are in English, "with the week starting on Monday and dates following the person's own device settings." (q13, recommended answer, accepted)
+The words are in English, "with the week starting on Monday and dates following the person's own device settings." (q13, recommended answer, accepted) Changed on 2026-12-05: no Monday week start, and the 7-day row's day names are always English (D13).
 
 ## The one rule that matters most
 

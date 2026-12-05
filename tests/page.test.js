@@ -67,6 +67,14 @@ test("app.js uses the week and habit rules, and deletes only after confirm(", ()
   assert.match(app, /Are you sure/);
 });
 
+test("the 7-day row's day names are always English, whatever the device's language (D13)", () => {
+  assert.match(app, /Week\.weekdayLabel\(key, "en"\)/);
+  assert.doesNotMatch(app, /Week\.weekdayLabel\(key\)/);
+  const Week = require("../web/week.js");
+  assert.strictEqual(Week.weekdayLabel("2026-12-07", "en"), "Mon");
+  assert.strictEqual(Week.weekdayLabel("2026-12-05", "en"), "Sat");
+});
+
 test("style.css sizes day buttons and Rename/Delete", () => {
   const day = /\.day\s*\{([^}]*)\}/.exec(css)[1];
   assert.ok(Number(/min-height:\s*(\d+)px/.exec(day)[1]) >= 32);

@@ -52,6 +52,29 @@ test("app.js works out today when drawing and ticking, not once", () => {
   assert.match(app, /aria-label/);
 });
 
+test("index.html loads week.js before app.js", () => {
+  const w = html.indexOf('<script src="week.js"></script>');
+  assert.ok(w !== -1);
+  assert.ok(w < html.indexOf('<script src="app.js"></script>'));
+});
+
+test("app.js uses the week and habit rules, and deletes only after confirm(", () => {
+  for (const call of ["Week.lastSeven", "Week.canFix", "Habits.renameHabit", "Habits.deleteHabit"]) {
+    assert.ok(app.includes(call + "("), call);
+  }
+  assert.ok(app.indexOf("confirm(") !== -1);
+  assert.ok(app.indexOf("Habits.deleteHabit") > app.indexOf("confirm("));
+  assert.match(app, /Are you sure/);
+});
+
+test("style.css sizes day buttons and Rename/Delete", () => {
+  const day = /\.day\s*\{([^}]*)\}/.exec(css)[1];
+  assert.ok(Number(/min-height:\s*(\d+)px/.exec(day)[1]) >= 32);
+  assert.ok(Number(/min-width:\s*(\d+)px/.exec(day)[1]) >= 32);
+  const act = /\.action\s*\{([^}]*)\}/.exec(css)[1];
+  assert.ok(Number(/min-height:\s*(\d+)px/.exec(act)[1]) >= 44);
+});
+
 test("the demo steps survive a reload", () => {
   const data = {};
   const fake = {

@@ -43,7 +43,7 @@ test("last 7 days, fixing yesterday, rename and delete", async ({ page }) => {
   const read = item("Read");
   page.once("dialog", (d) => d.accept("water"));
   await read.getByRole("button", { name: "Rename" }).click();
-  await expect(page.locator("#message")).toHaveText("That name is empty or already used.");
+  await expect(page.locator("#message")).toHaveText("Another habit already has that name.");
   await expect(read.locator(".habit-name")).toHaveText("Read");
 
   page.once("dialog", (d) => d.dismiss());

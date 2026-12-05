@@ -130,6 +130,54 @@ test("functions do not change their inputs", () => {
   assert.strictEqual(JSON.stringify(s1), frozen1);
 });
 
+test("renaming keeps id, days and streak and trims the name", () => {
+  const s0 = stateWith("Read", "Run");
+  const id = s0.habits[0].id;
+  const s = tickDays(s0, id, ["2026-03-08", "2026-03-09", "2026-03-10"]);
+  const r = H.renameHabit(s, id, "  Study  ");
+  assert.strictEqual(r.habits[0].name, "Study");
+  assert.strictEqual(r.habits[0].id, id);
+  assert.deepStrictEqual(r.habits[0].days, s.habits[0].days);
+  assert.strictEqual(H.streak(r, id, TODAY), H.streak(s, id, TODAY));
+  assert.strictEqual(r.habits[1].name, "Run");
+  assert.strictEqual(H.renameHabit(s, id, "READ").habits[0].name, "READ");
+});
+
+test("renaming refuses empty names and another habit's name in other capitals", () => {
+  const s = stateWith("Read", "Run");
+  const run = s.habits[1].id;
+  assert.throws(() => H.renameHabit(s, run, ""));
+  assert.throws(() => H.renameHabit(s, run, "   "));
+  assert.throws(() => H.renameHabit(s, run, "read"));
+});
+
+test("rename and delete do not change their inputs", () => {
+  const s = tickDays(stateWith("Read", "Run"), "h1", [TODAY]);
+  const copy = JSON.parse(JSON.stringify(s));
+  H.renameHabit(s, "h1", "Study");
+  assert.deepStrictEqual(s, copy);
+  H.deleteHabit(s, "h1");
+  assert.deepStrictEqual(s, copy);
+});
+
+test("deleting removes only the chosen habit", () => {
+  let s = stateWith("A", "B", "C");
+  s = tickDays(s, "h1", ["2026-03-09"]);
+  s = tickDays(s, "h3", [TODAY]);
+  const copy = JSON.parse(JSON.stringify(s));
+  const d = H.deleteHabit(s, "h2");
+  assert.deepStrictEqual(d.habits, [copy.habits[0], copy.habits[2]]);
+  assert.deepStrictEqual(H.deleteHabit(s, "nope"), copy);
+});
+
+test("after deleting h2 of three, a new habit gets an unused id", () => {
+  const d = H.deleteHabit(stateWith("A", "B", "C"), "h2");
+  const n = H.addHabit(d, "D");
+  const added = n.habits[n.habits.length - 1].id;
+  assert.ok(d.habits.every((h) => h.id !== added));
+  assert.strictEqual(new Set(n.habits.map((h) => h.id)).size, 3);
+});
+
 test("dateKey formats a local device date as YYYY-MM-DD", () => {
   assert.strictEqual(H.dateKey(new Date(2026, 0, 5, 23, 59)), "2026-01-05");
   assert.strictEqual(H.dateKey(new Date(2026, 11, 31, 0, 0)), "2026-12-31");

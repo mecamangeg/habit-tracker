@@ -24,6 +24,7 @@
 - Decision: Never lose or quietly change ticks, and never tick a day off by mistake. (Recommended answer, accepted.)
 - Because: q5.
 - Open questions: Should the wording avoid making people feel bad about a missed day? The question raised it, the answer did not decide it.
+- Since milestone 3 ("Last-7-days row, fixing recent days, rename and delete", 2026-12-05): only the 7 days in the row can be changed, never a future day (D11).
 
 ## D6. Data stays on the device
 - Decision: Everything is kept on the person's own device; no accounts, nothing sent anywhere. (Recommended answer, accepted.)
@@ -48,12 +49,12 @@
 ## D10. Progress view
 - Decision: A streak count for each habit plus a small row showing the last 7 days. (Recommended answer, accepted.)
 - Because: q10.
-- Open questions: Is the 7-day row the last 7 days up to today, or the current Monday-to-Sunday week (q13)? Not decided.
+- Open questions: Is the 7-day row the last 7 days up to today, or the current Monday-to-Sunday week (q13)? Settled 2026-12-05 (milestone 3, "Last-7-days row, fixing recent days, rename and delete"): **the last 7 days up to today**, oldest first; the owner accepted it.
 
 ## D11. Editing
 - Decision: Rename and delete habits, un-tick today, and fix the last few days, with "are you sure?" before deleting. (Recommended answer, accepted.)
 - Because: q11.
-- Open questions: How many past days count as "the last few days"? (For example, the same 7 days shown in the row.) Not decided.
+- Open questions: How many past days count as "the last few days"? (For example, the same 7 days shown in the row.) Settled 2026-12-05 (milestone 3): **the 7 days in the row**, today included, never a future day (D5); the owner accepted it.
 
 ## D12. Left out for now
 - Decision: No accounts, payments, reminders, sharing, syncing or app-store apps. (Recommended answer, accepted.)
@@ -64,6 +65,7 @@
 - Decision: English, week starts on Monday, dates follow the person's device settings. (Recommended answer, accepted.)
 - Because: q13.
 - Open questions: When does "today" end: at midnight on the person's device clock? Assumed but not stated.
+- Changed 2026-12-05 (the owner, after milestone 3's drift review): **no Monday week start**, since the 7-day row is the last 7 days up to today (D10) and nothing is shown by week; and **the row's day names are always English** ("Mon", "Tue"), like every other word, whatever the device's language. Dates still follow the device's settings.
 
 ## D14. How the demo is judged
 - Decision: The owner will go through a checklist made from these answers. (The owner chose this instead of the recommended answer.)

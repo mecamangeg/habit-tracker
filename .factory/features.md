@@ -35,4 +35,4 @@ All in the owner's words where possible. Each "done when" is a line the owner ca
 
 - **Calm and simple: plenty of white space, one main colour, big easy-to-tap tick boxes, friendly short words** (q8). Done when: the page looks uncluttered, uses one main colour, and the tick boxes are easy to tap with a thumb.
 - **Mostly on a phone, but it should also work well on a computer** (q7). Done when: it is comfortable to use on my phone and also works well on my computer.
-- **English, with the week starting on Monday and dates following the person's own device settings** (q13). Done when: all words are English, weeks start on Monday, and dates look the way my device shows dates.
+- **English, with dates following the person's own device settings** (q13). Done when: all words are English, the day names in the 7-day row included, and dates look the way my device shows dates. (The owner, 2026-12-05: no Monday week start, because the row is the last 7 days up to today and nothing is shown by week; see D13.)

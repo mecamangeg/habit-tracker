@@ -64,7 +64,7 @@
 ## D13. Language and dates
 - Decision: English, week starts on Monday, dates follow the person's device settings. (Recommended answer, accepted.)
 - Because: q13.
-- Open questions: When does "today" end: at midnight on the person's device clock? Assumed but not stated.
+- Open questions: When does "today" end: at midnight on the person's device clock? Settled 2026-12-06 (the owner, from milestone 3's drift review): **at midnight on the device's clock**, and a page left open moves to the new day by itself, so the 7-day row and today's tick box never show yesterday as today.
 - Changed 2026-12-05 (the owner, after milestone 3's drift review): **no Monday week start**, since the 7-day row is the last 7 days up to today (D10) and nothing is shown by week; and **the row's day names are always English** ("Mon", "Tue"), like every other word, whatever the device's language. Dates still follow the device's settings.
 
 ## D14. How the demo is judged
@@ -76,3 +76,13 @@
 - Decision: Up to about 10 habits per person; a simple list is fine. (Recommended answer, accepted.)
 - Because: q15.
 - Open questions: Should there be a hard limit, or should it simply allow more than 10? Not decided.
+
+## D16. Habit names
+- Decision: A habit's name is trimmed, is 1 to 80 characters long, and differs from every other habit's name, ignoring capitals. The same rule holds when adding and when renaming. (The owner, 2026-12-06, from milestone 3's drift review.)
+- Because: milestone 3 made Rename refuse a name another habit uses while Add accepted it, and the 80-character cap was only the add box's `maxlength`.
+- Open questions: none.
+
+## D17. Where the data is kept
+- Decision: Each copy of the page keeps its data in the browser under its own key: "habit-tracker:", then the first folder of the page's address ("local" when opened as a file), then ":v1". So production uses "habit-tracker:habit-tracker:v1" and staging "habit-tracker:habit-tracker-staging:v1", and they never share data. Production copies data saved under the older key "habit-tracker:v1" once, when it has none of its own, and never deletes the old key. The saved shape stays { habits: [ { id, name, days } ] }. (The owner, 2026-12-06, recording what milestone 2 built, PR #14.)
+- Because: the factory's rule that staging and production never share browser data, and D5 (never lose ticks).
+- Open questions: none.

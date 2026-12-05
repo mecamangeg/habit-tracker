@@ -182,3 +182,57 @@ test("dateKey formats a local device date as YYYY-MM-DD", () => {
   assert.strictEqual(H.dateKey(new Date(2026, 0, 5, 23, 59)), "2026-01-05");
   assert.strictEqual(H.dateKey(new Date(2026, 11, 31, 0, 0)), "2026-12-31");
 });
+
+// D16: Add and Rename follow one name rule.
+const MSG_EMPTY = "Please type a name first.";
+const MSG_LONG = "Names can be at most 80 characters.";
+const MSG_DUP = "Another habit already has that name.";
+
+const NAME_CALLS = {
+  addHabit: (s, name) => H.addHabit(s, name),
+  renameHabit: (s, name) => H.renameHabit(s, "h2", name),
+};
+
+function refused(call, state, name, message) {
+  const before = JSON.parse(JSON.stringify(state));
+  assert.throws(() => call(state, name), (e) => e instanceof Error && e.message === message);
+  assert.deepStrictEqual(state, before);
+}
+
+for (const [fn, call] of Object.entries(NAME_CALLS)) {
+  test(`${fn} refuses empty, blank and non-string names`, () => {
+    const s = stateWith("Read", "Walk");
+    for (const bad of ["", "   ", undefined, null, 5, {}, ["a"]]) {
+      refused(call, s, bad, MSG_EMPTY);
+    }
+  });
+
+  test(`${fn} refuses names over 80 characters after trimming, accepts exactly 80`, () => {
+    const s = stateWith("Read", "Walk");
+    refused(call, s, "a".repeat(81), MSG_LONG);
+    refused(call, s, "  " + "a".repeat(81) + "  ", MSG_LONG);
+    const ok = call(s, "  " + "b".repeat(80) + "  ");
+    assert.ok(ok.habits.some((h) => h.name === "b".repeat(80)));
+  });
+
+  test(`${fn} refuses a name another habit has, ignoring capitals`, () => {
+    const s = stateWith("Read", "Walk");
+    refused(call, s, "read", MSG_DUP);
+    refused(call, s, " READ ", MSG_DUP);
+  });
+}
+
+test("renameHabit accepts the habit's own name in other capitals and keeps id, days, position", () => {
+  let s = stateWith("Walk", "Read", "Run");
+  s = tickDays(s, "h2", ["2026-03-09", "2026-03-10"]);
+  const r = H.renameHabit(s, "h2", "READ");
+  assert.deepStrictEqual(r.habits[1], { id: "h2", name: "READ", days: ["2026-03-09", "2026-03-10"] });
+  assert.deepStrictEqual(r.habits.map((h) => h.id), ["h1", "h2", "h3"]);
+});
+
+test("renameHabit still throws Unknown habit for a missing id", () => {
+  const s = stateWith("Read");
+  const before = JSON.parse(JSON.stringify(s));
+  assert.throws(() => H.renameHabit(s, "nope", "Fine"), (e) => e.message === "Unknown habit");
+  assert.deepStrictEqual(s, before);
+});

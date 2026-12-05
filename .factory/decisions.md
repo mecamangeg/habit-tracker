@@ -83,6 +83,6 @@
 - Open questions: none.
 
 ## D17. Where the data is kept
-- Decision: Each copy of the page keeps its data in the browser under its own key: "habit-tracker:", then the first folder of the page's address ("local" when opened as a file), then ":v1". So production uses "habit-tracker:habit-tracker:v1" and staging "habit-tracker:habit-tracker-staging:v1", and they never share data. Production copies data saved under the older key "habit-tracker:v1" once, when it has none of its own, and never deletes the old key. The saved shape stays { habits: [ { id, name, days } ] }. (The owner, 2026-12-06, recording what milestone 2 built, PR #14.)
+- Decision: Each copy of the page keeps its data in the browser under its own key: "habit-tracker:", then the first folder of the page's address ("local" when opened as a file, or when served at the top of the site with no folder, as the test server does), then ":v1". So production uses "habit-tracker:habit-tracker:v1" and staging "habit-tracker:habit-tracker-staging:v1", and they never share data. Production copies data saved under the older key "habit-tracker:v1" once, when it has none of its own, and never deletes the old key. The saved shape stays { habits: [ { id, name, days } ] }. (The owner, 2026-12-06, recording what milestone 2 built, PR #14; the top-of-site case added after milestone 4's drift review.)
 - Because: the factory's rule that staging and production never share browser data, and D5 (never lose ticks).
 - Open questions: none.

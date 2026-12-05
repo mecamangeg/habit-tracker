@@ -75,6 +75,19 @@ test("the 7-day row's day names are always English, whatever the device's langua
   assert.strictEqual(Week.weekdayLabel("2026-12-05", "en"), "Sat");
 });
 
+test("app.js redraws when the day changes and refuses days that are out of range", () => {
+  for (const s of ["setInterval", '"focus"', '"visibilitychange"', "That day can no longer be changed."]) {
+    assert.ok(app.includes(s), s);
+  }
+  assert.match(app, /setInterval\([^)]*60000\)/);
+});
+
+test("app.js shows the Error's message, not fixed text, for refused names", () => {
+  assert.ok(!app.includes("That name is empty or already used."));
+  assert.ok(!app.includes("Please type a name first."));
+  assert.ok(app.includes("err.message"));
+});
+
 test("style.css sizes day buttons and Rename/Delete", () => {
   const day = /\.day\s*\{([^}]*)\}/.exec(css)[1];
   assert.ok(Number(/min-height:\s*(\d+)px/.exec(day)[1]) >= 32);

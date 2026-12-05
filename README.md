@@ -16,7 +16,7 @@ The same rule applies when adding and when renaming. A name is trimmed first, th
 
 ### Where your data is kept
 
-Habits are kept in the browser only, on your device. They are stored under the key `habit-tracker:<first folder of the address>:v1`, where the first folder of the address is the first part of the page's path (it is `local` when the page is opened as a file). Because of this, production and staging never share data. Clearing the browser's data removes your habits.
+Habits are kept in the browser only, on your device. They are stored under the key `habit-tracker:<first folder of the address>:v1`, where the first folder of the address is the first part of the page's path (it is `local` when the page is opened as a file, and also when it is served at the top of the site with no folder, as the test server does). Because of this, production and staging never share data. Clearing the browser's data removes your habits.
 
 ## Tests
 
@@ -36,15 +36,16 @@ This installs the exact packages listed in `package-lock.json`, including the pi
 npx playwright install chromium
 ```
 
-This downloads the Chromium browser that the browser journey test uses.
+This downloads the Chromium browser that the browser tests use.
 
 ```
 LAB_PREVIEW_PORT=4173 npx playwright test
 ```
 
-This runs the browser journey test in `e2e/` against the app served on port 4173.
+This runs the browser tests in `e2e/` against the app served on port 4173.
 
 The browser tests are:
 
 - `e2e/journey.spec.mjs` checks that you can add a habit, tick it, close the page, reopen it, and find the habit and tick still there.
 - `e2e/week.spec.mjs` checks the 7-day row, fixing yesterday, and renaming and deleting a habit.
+- `e2e/day.spec.mjs` checks that refused names show their reason and that the page moves to the new day by itself.
